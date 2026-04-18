@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Campus Navigation</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-5">
+
+        <div class="text-center mb-4">
+            <h1 class="fw-bold">🏫 Campus Navigation</h1>
+            <p class="text-muted">Find fastest route</p>
+        </div>
+
+        <div class="card p-4 shadow">
+
+            <div class="row">
+                <div class="col-md-5">
+                    <label>Start</label>
+                    <input id="start" class="form-control" placeholder="GATE">
+                </div>
+
+                <div class="col-md-5">
+                    <label>Destination</label>
+                    <input id="end" class="form-control" placeholder="MH5">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button onclick="findRoute()" class="btn btn-primary w-100">
+                        Go
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="result" class="mt-4"></div>
+
+    </div>
+
+    <script>
+        async function findRoute() {
+            let start = document.getElementById("start").value.toUpperCase();
+            let end = document.getElementById("end").value.toUpperCase();
+
+            let res = await fetch("http://127.0.0.1:5000/route", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ start, end })
+            });
+
+            let data = await res.json();
+
+            let resultDiv = document.getElementById("result");
+
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+            } else {
+                let steps = data.path.map((p, i) => `<li class="list-group-item">${i + 1}. ${p}</li>`).join("");
+
+                resultDiv.innerHTML = `
+            <div class="card p-4 shadow">
+                <h4>📍 Route</h4>
+                <ul class="list-group mb-3">${steps}</ul>
+                <div class="alert alert-success">
+                    ⏱ Time: ${data.time} minutes
+                </div>
+            </div>
+        `;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
